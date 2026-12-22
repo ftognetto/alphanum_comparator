@@ -158,6 +158,51 @@ void main() {
     });
   });
 
+  group('sortList specific tests', () {
+    test('Case-sensitive sorting by default, consistent with compare', () {
+      final List<String> items = ["b2", "A10", "a2", "B1", "A2"];
+      final List<String> expected = List.of(items)..sort(AlphanumComparator.compare);
+      AlphanumComparator.sortList(items);
+
+      expect(items, ["A2", "A10", "B1", "a2", "b2"]);
+      expect(items, expected);
+    });
+
+    test('Case-insensitive sorting with ignoreCase', () {
+      final List<String> items = ["b2", "A10", "a2", "B1"];
+      AlphanumComparator.sortList(items, ignoreCase: true);
+
+      expect(items, ["a2", "A10", "B1", "b2"]);
+    });
+
+    test('Sorts in place and returns the same list', () {
+      final List<String> items = ["Item 10", "Item 2", "Item 1"];
+      final List<String> result = AlphanumComparator.sortList(items);
+
+      expect(identical(result, items), isTrue);
+      expect(result, ["Item 1", "Item 2", "Item 10"]);
+    });
+
+    test('Empty list', () {
+      final List<String> items = [];
+
+      expect(AlphanumComparator.sortList(items), isEmpty);
+      expect(AlphanumComparator.sortList(items, ignoreCase: true), isEmpty);
+    });
+
+    test('Single element', () {
+      expect(AlphanumComparator.sortList(["A1"]), ["A1"]);
+      expect(AlphanumComparator.sortList(["A1"], ignoreCase: true), ["A1"]);
+    });
+
+    test('Null list is returned unchanged', () {
+      const List<String>? items = null;
+
+      expect(AlphanumComparator.sortList(items), isNull);
+      expect(AlphanumComparator.sortList(items, ignoreCase: true), isNull);
+    });
+  });
+
   // Add new group for specific implementation details and corner cases
   group('Implementation specific tests', () {
     test('Very long numbers', () {
