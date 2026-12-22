@@ -67,6 +67,11 @@ class AlphanumComparator {
     return s1Length - s2Length;
   }
 
+  /// Compare using alphanum algorithm, ignoring case differences
+  static int compareIgnoreCase(String s1, String s2) {
+    return compare(s1.toLowerCase(), s2.toLowerCase());
+  }
+
   /// Compare using alphanum algorithm, but sort strings starting with a number firsts
   static int compareNumFirsts(String s1, String s2) {
     RegExp numberRegEx = RegExp(r'[0-9]');
