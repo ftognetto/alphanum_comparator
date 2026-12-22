@@ -65,3 +65,20 @@ z101.doc
 z102.doc
         
 See http://www.davekoelle.com/alphanum.html for details
+
+# Usage
+Sort a list in place with `sortList`, which also returns the same list for chaining:
+
+```dart
+import 'package:alphanum_comparator/alphanum_comparator.dart';
+
+final files = ["z10.doc", "Z2.doc", "z1.doc"];
+
+AlphanumComparator.sortList(files);
+// ["Z2.doc", "z1.doc", "z10.doc"] (case-sensitive, same as files.sort(AlphanumComparator.compare))
+
+AlphanumComparator.sortList(files, ignoreCase: true);
+// ["z1.doc", "Z2.doc", "z10.doc"]
+```
+
+A `null` list is returned unchanged. The comparators `compare`, `compareIgnoreCase` and `compareNumFirsts` can still be passed directly to `List.sort`.
