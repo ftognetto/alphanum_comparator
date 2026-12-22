@@ -130,6 +130,34 @@ void main() {
     });
   });
 
+  group('compareIgnoreCase specific tests', () {
+    test('Mixed case with numeric suffixes', () {
+      final List<String> items = ["b2", "A10", "a2", "B1"];
+      items.sort(AlphanumComparator.compareIgnoreCase);
+
+      expect(items, ["a2", "A10", "B1", "b2"]);
+    });
+
+    test('Strings differing only by case are equal', () {
+      expect(AlphanumComparator.compareIgnoreCase("Hello 10", "hELLO 10"), 0);
+      expect(AlphanumComparator.compareIgnoreCase("abc", "ABC"), 0);
+    });
+
+    test('Numbers are compared by value', () {
+      final List<String> items = ["FILE10.txt", "file2.TXT", "File1.txt", "fIlE20.txt"];
+      items.sort(AlphanumComparator.compareIgnoreCase);
+
+      expect(items, ["File1.txt", "file2.TXT", "FILE10.txt", "fIlE20.txt"]);
+    });
+
+    test('Letters are ordered regardless of case', () {
+      final List<String> items = ["Z", "a", "B", "y", "1"];
+      items.sort(AlphanumComparator.compareIgnoreCase);
+
+      expect(items, ["1", "a", "B", "y", "Z"]);
+    });
+  });
+
   // Add new group for specific implementation details and corner cases
   group('Implementation specific tests', () {
     test('Very long numbers', () {
