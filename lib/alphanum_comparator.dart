@@ -85,4 +85,18 @@ class AlphanumComparator {
     }
     return compare(s1, s2);
   }
+
+  /// Sort [list] in place using alphanum algorithm and return the same list for chaining.
+  ///
+  /// Uses [compare] by default, or [compareIgnoreCase] when [ignoreCase] is true.
+  /// A null list is returned unchanged.
+  ///
+  /// ```dart
+  /// final files = AlphanumComparator.sortList(["z10.doc", "Z2.doc", "z1.doc"], ignoreCase: true);
+  /// // ["z1.doc", "Z2.doc", "z10.doc"]
+  /// ```
+  static T sortList<T extends List<String>?>(T list, {bool ignoreCase = false}) {
+    list?.sort(ignoreCase ? compareIgnoreCase : compare);
+    return list;
+  }
 }
