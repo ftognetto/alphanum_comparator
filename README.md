@@ -82,3 +82,12 @@ AlphanumComparator.sortList(files, ignoreCase: true);
 ```
 
 A `null` list is returned unchanged. The comparators `compare`, `compareIgnoreCase` and `compareNumFirsts` can still be passed directly to `List.sort`.
+
+`compare` accepts an optional `ignoreCase` parameter (default `false`, so existing calls stay case-sensitive):
+
+```dart
+AlphanumComparator.compare("File10", "file10"); // != 0 (case-sensitive)
+AlphanumComparator.compare("File10", "file10", ignoreCase: true); // 0
+
+files.sort((a, b) => AlphanumComparator.compare(a, b, ignoreCase: true));
+```

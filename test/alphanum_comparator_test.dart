@@ -158,6 +158,60 @@ void main() {
     });
   });
 
+  group('compare ignoreCase option', () {
+    test('Case-sensitive by default', () {
+      expect(AlphanumComparator.compare("File10", "file10"), isNot(0));
+      expect(AlphanumComparator.compare("File10", "file10", ignoreCase: false), isNot(0));
+      expect(AlphanumComparator.compare("File10", "file10"), lessThan(0));
+    });
+
+    test('Default sorting is unchanged with mixed-case prefixes', () {
+      final List<String> items = ["file2", "File10", "file10", "File2"];
+      items.sort(AlphanumComparator.compare);
+
+      expect(items, ["File2", "File10", "file2", "file10"]);
+    });
+
+    test('Strings differing only by case are equal with ignoreCase', () {
+      expect(AlphanumComparator.compare("File10", "file10", ignoreCase: true), 0);
+      expect(AlphanumComparator.compare("FILE10.TXT", "file10.txt", ignoreCase: true), 0);
+    });
+
+    test('Alphabetic prefix ignores case, numeric part compared by value', () {
+      expect(AlphanumComparator.compare("File10", "file2", ignoreCase: true), greaterThan(0));
+      expect(AlphanumComparator.compare("file2", "File10", ignoreCase: true), lessThan(0));
+      expect(AlphanumComparator.compare("FILE1", "file2", ignoreCase: true), lessThan(0));
+    });
+
+    test('Sorting with mixed-case prefixes and numeric parts', () {
+      final List<String> items = ["File10", "file2", "FILE1", "Image3", "image20", "IMAGE1"];
+      items.sort((a, b) => AlphanumComparator.compare(a, b, ignoreCase: true));
+
+      expect(items, ["FILE1", "file2", "File10", "IMAGE1", "Image3", "image20"]);
+    });
+
+    test('Consistent with compareIgnoreCase', () {
+      const List<List<String>> pairs = [
+        ["File10", "file10"],
+        ["File10", "file2"],
+        ["a2", "A10"],
+        ["Z", "a"],
+      ];
+      for (final List<String> pair in pairs) {
+        expect(
+          AlphanumComparator.compare(pair[0], pair[1], ignoreCase: true),
+          AlphanumComparator.compareIgnoreCase(pair[0], pair[1]),
+        );
+      }
+    });
+
+    test('Usable as a tear-off without the option', () {
+      final int Function(String, String) comparator = AlphanumComparator.compare;
+
+      expect(comparator("A2", "A10"), lessThan(0));
+    });
+  });
+
   group('sortList specific tests', () {
     test('Case-sensitive sorting by default, consistent with compare', () {
       final List<String> items = ["b2", "A10", "a2", "B1", "A2"];

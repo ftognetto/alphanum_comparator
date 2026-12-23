@@ -28,8 +28,15 @@ class AlphanumComparator {
     return chunk.toString();
   }
 
-  /// Compare using alphanum algorithm
-  static int compare(String s1, String s2) {
+  /// Compare using alphanum algorithm.
+  ///
+  /// The comparison is case-sensitive by default; pass [ignoreCase] as true
+  /// to ignore case differences (e.g. "File10" and "file10" compare as equal).
+  static int compare(String s1, String s2, {bool ignoreCase = false}) {
+    if (ignoreCase) {
+      s1 = s1.toLowerCase();
+      s2 = s2.toLowerCase();
+    }
     int thisMarker = 0;
     int thatMarker = 0;
     final int s1Length = s1.length;
@@ -69,7 +76,7 @@ class AlphanumComparator {
 
   /// Compare using alphanum algorithm, ignoring case differences
   static int compareIgnoreCase(String s1, String s2) {
-    return compare(s1.toLowerCase(), s2.toLowerCase());
+    return compare(s1, s2, ignoreCase: true);
   }
 
   /// Compare using alphanum algorithm, but sort strings starting with a number firsts
