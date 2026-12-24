@@ -257,6 +257,58 @@ void main() {
     });
   });
 
+  group('Leading and trailing whitespace', () {
+    test('Leading spaces are ignored', () {
+      expect(AlphanumComparator.compare(" z2.doc", "z10.doc"), lessThan(0));
+      expect(AlphanumComparator.compare("   z2.doc", "z2.doc"), 0);
+    });
+
+    test('Trailing spaces are ignored', () {
+      expect(AlphanumComparator.compare("z10.doc ", "z10.doc"), 0);
+      expect(AlphanumComparator.compare("z2.doc", "z10.doc   "), lessThan(0));
+    });
+
+    test('Leading and trailing spaces are ignored', () {
+      expect(AlphanumComparator.compare("  z10.doc  ", "z10.doc"), 0);
+      expect(AlphanumComparator.compare(" z2.doc ", "  z10.doc  "), lessThan(0));
+    });
+
+    test('Tabs and newlines at the edges are ignored', () {
+      expect(AlphanumComparator.compare("\tz10.doc\n", "z10.doc"), 0);
+      expect(AlphanumComparator.compare("\r\n z2.doc\t", "z10.doc"), lessThan(0));
+    });
+
+    test('Strings without spaces are unchanged', () {
+      expect(AlphanumComparator.compare("z2.doc", "z10.doc"), lessThan(0));
+      expect(AlphanumComparator.compare("z10.doc", "z2.doc"), greaterThan(0));
+      expect(AlphanumComparator.compare("z10.doc", "z10.doc"), 0);
+    });
+
+    test('Multiple inner spaces are kept', () {
+      expect(AlphanumComparator.compare("Item  1", "Item 1"), isNot(0));
+      expect(AlphanumComparator.compare("Item  1", "Item 1"), greaterThan(0));
+      expect(AlphanumComparator.compare(" Item  1 ", "Item  1"), 0);
+      expect(AlphanumComparator.compare("z 2.doc", "z2.doc"), isNot(0));
+    });
+
+    test('Works together with ignoreCase', () {
+      expect(AlphanumComparator.compare(" Z10.DOC ", "z10.doc", ignoreCase: true), 0);
+      expect(AlphanumComparator.compareIgnoreCase(" Z2.doc", "z10.doc "), lessThan(0));
+    });
+
+    test('Sorting a list with stray spaces', () {
+      final List<String> items = ["z10.doc ", " z2.doc", "z1.doc", "  z3.doc  "];
+      items.sort(AlphanumComparator.compare);
+
+      expect(items, ["z1.doc", " z2.doc", "  z3.doc  ", "z10.doc "]);
+    });
+
+    test('Whitespace-only strings compare as empty', () {
+      expect(AlphanumComparator.compare("   ", ""), 0);
+      expect(AlphanumComparator.compare(" \t ", "A"), lessThan(0));
+    });
+  });
+
   // Add new group for specific implementation details and corner cases
   group('Implementation specific tests', () {
     test('Very long numbers', () {
