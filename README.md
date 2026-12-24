@@ -92,7 +92,7 @@ AlphanumComparator.compare("File10", "file10", ignoreCase: true); // 0
 files.sort((a, b) => AlphanumComparator.compare(a, b, ignoreCase: true));
 ```
 
-Leading and trailing whitespace (spaces, tabs, newlines) is ignored by `compare` and the comparators built on it, while whitespace inside the text is kept:
+Leading and trailing whitespace (spaces, tabs, newlines) is ignored by `compare` (and therefore by `compareIgnoreCase` and `sortList`), while whitespace inside the text is kept:
 
 ```dart
 AlphanumComparator.compare(" z2.doc", "z10.doc"); // < 0
