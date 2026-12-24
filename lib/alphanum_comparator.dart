@@ -32,7 +32,12 @@ class AlphanumComparator {
   ///
   /// The comparison is case-sensitive by default; pass [ignoreCase] as true
   /// to ignore case differences (e.g. "File10" and "file10" compare as equal).
+  ///
+  /// Leading and trailing whitespace is ignored (see [String.trim]), so
+  /// " z2.doc" sorts before "z10.doc"; whitespace inside the text is kept.
   static int compare(String s1, String s2, {bool ignoreCase = false}) {
+    s1 = s1.trim();
+    s2 = s2.trim();
     if (ignoreCase) {
       s1 = s1.toLowerCase();
       s2 = s2.toLowerCase();
