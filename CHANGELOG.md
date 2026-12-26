@@ -20,3 +20,7 @@
 * Upgrade dart version
 * dart pub upgrade
 * Changed _getChunk method
+
+## [2.1.0] - 2026-12-26
+* Added optional `descending` parameter to `compare`, `compareIgnoreCase`, `compareNumFirsts` and `sortList` (default `false`, ascending order unchanged)
+* With `compareNumFirsts`, strings starting with a number stay first in descending order; only the order within each group is reversed
