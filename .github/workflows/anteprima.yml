@@ -1,0 +1,14 @@
+# Anteprima di Relay Labs (D99): parte a ogni push sul ramo `anteprima`.
+# Per una libreria l'«anteprima» è il giro dei test sul codice dello sviluppo.
+name: Anteprima
+on:
+  push:
+    branches: [anteprima]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+      - run: dart test
