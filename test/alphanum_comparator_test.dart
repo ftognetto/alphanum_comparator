@@ -522,4 +522,47 @@ void main() {
       }
     });
   });
+
+  group('isSorted', () {
+    test('Empty list is sorted', () {
+      expect(AlphanumComparator.isSorted(<String>[]), isTrue);
+    });
+
+    test('Single-element list is sorted', () {
+      expect(AlphanumComparator.isSorted(["a10"]), isTrue);
+    });
+
+    test('Sorted list with multi-digit numbers', () {
+      expect(AlphanumComparator.isSorted(["a1", "a2", "a10"]), isTrue);
+      expect(AlphanumComparator.isSorted(["z1.doc", "z2.doc", "z10.doc", "z20.doc", "z100.doc", "z102.doc"]), isTrue);
+    });
+
+    test('Unsorted list with multi-digit numbers', () {
+      expect(AlphanumComparator.isSorted(["a10", "a2"]), isFalse);
+      expect(AlphanumComparator.isSorted(["a1", "a2", "a10", "a9"]), isFalse);
+    });
+
+    test('Lexicographic order is not alphanum order', () {
+      final List<String> items = ["z2.doc", "z100.doc", "z10.doc", "z1.doc"]..sort();
+
+      expect(items, ["z1.doc", "z10.doc", "z100.doc", "z2.doc"]);
+      expect(AlphanumComparator.isSorted(items), isFalse);
+    });
+
+    test('Equal consecutive elements are allowed', () {
+      expect(AlphanumComparator.isSorted(["a1", "a2", "a2", "a10"]), isTrue);
+    });
+
+    test('Comparison is case-sensitive, same as compare', () {
+      expect(AlphanumComparator.isSorted(["Z2.doc", "z1.doc", "z10.doc"]), isTrue);
+      expect(AlphanumComparator.isSorted(["z1.doc", "Z2.doc", "z10.doc"]), isFalse);
+    });
+
+    test('A list sorted with sortList is sorted', () {
+      final List<String> items = ["b2", "A10", "a2", "B1", "a10", "a1"];
+
+      expect(AlphanumComparator.isSorted(items), isFalse);
+      expect(AlphanumComparator.isSorted(AlphanumComparator.sortList(items)), isTrue);
+    });
+  });
 }
