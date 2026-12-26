@@ -33,9 +33,18 @@ class AlphanumComparator {
   /// The comparison is case-sensitive by default; pass [ignoreCase] as true
   /// to ignore case differences (e.g. "File10" and "file10" compare as equal).
   ///
+  /// The order is ascending by default; pass [descending] as true to reverse it
+  /// (e.g. "z10.doc" sorts before "z2.doc").
+  ///
   /// Leading and trailing whitespace is ignored (see [String.trim]), so
   /// " z2.doc" sorts before "z10.doc"; whitespace inside the text is kept.
-  static int compare(String s1, String s2, {bool ignoreCase = false}) {
+  static int compare(String s1, String s2, {bool ignoreCase = false, bool descending = false}) {
+    final int result = _compareAscending(s1, s2, ignoreCase);
+    // Single point where the order is reversed.
+    return descending ? -result : result;
+  }
+
+  static int _compareAscending(String s1, String s2, bool ignoreCase) {
     s1 = s1.trim();
     s2 = s2.trim();
     if (ignoreCase) {
@@ -79,36 +88,47 @@ class AlphanumComparator {
     return s1Length - s2Length;
   }
 
-  /// Compare using alphanum algorithm, ignoring case differences
-  static int compareIgnoreCase(String s1, String s2) {
-    return compare(s1, s2, ignoreCase: true);
+  /// Compare using alphanum algorithm, ignoring case differences.
+  ///
+  /// Pass [descending] as true to reverse the order.
+  static int compareIgnoreCase(String s1, String s2, {bool descending = false}) {
+    return compare(s1, s2, ignoreCase: true, descending: descending);
   }
 
-  /// Compare using alphanum algorithm, but sort strings starting with a number firsts
-  static int compareNumFirsts(String s1, String s2) {
+  /// Compare using alphanum algorithm, but sort strings starting with a number firsts.
+  ///
+  /// With [descending] set to true, strings starting with a number still come
+  /// first: only the order within the numeric group and within the
+  /// non-numeric group is reversed.
+  static int compareNumFirsts(String s1, String s2, {bool descending = false}) {
     RegExp numberRegEx = RegExp(r'[0-9]');
     bool isS1startWithNumber = s1.startsWith(numberRegEx);
     bool isS2startWithNumber = s2.startsWith(numberRegEx);
 
+    // Numbers always go first, regardless of [descending].
     if (isS1startWithNumber && !isS2startWithNumber) {
       return -1;
     } else if (isS2startWithNumber && !isS1startWithNumber) {
       return 1;
     }
-    return compare(s1, s2);
+    return compare(s1, s2, descending: descending);
   }
 
   /// Sort [list] in place using alphanum algorithm and return the same list for chaining.
   ///
-  /// Uses [compare] by default, or [compareIgnoreCase] when [ignoreCase] is true.
+  /// Uses [compare] with the given [ignoreCase] and [descending] options
+  /// (both false by default: case-sensitive, ascending order).
   /// A null list is returned unchanged.
   ///
   /// ```dart
   /// final files = AlphanumComparator.sortList(["z10.doc", "Z2.doc", "z1.doc"], ignoreCase: true);
   /// // ["z1.doc", "Z2.doc", "z10.doc"]
+  ///
+  /// AlphanumComparator.sortList(files, ignoreCase: true, descending: true);
+  /// // ["z10.doc", "Z2.doc", "z1.doc"]
   /// ```
-  static T sortList<T extends List<String>?>(T list, {bool ignoreCase = false}) {
-    list?.sort(ignoreCase ? compareIgnoreCase : compare);
+  static T sortList<T extends List<String>?>(T list, {bool ignoreCase = false, bool descending = false}) {
+    list?.sort((a, b) => compare(a, b, ignoreCase: ignoreCase, descending: descending));
     return list;
   }
 }
