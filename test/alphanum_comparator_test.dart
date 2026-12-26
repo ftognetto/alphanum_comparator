@@ -364,4 +364,162 @@ void main() {
       ]);
     });
   });
+
+  group('Descending order', () {
+    const List<List<String>> pairs = [
+      ["z2.doc", "z10.doc"],
+      ["z10.doc", "z2.doc"],
+      ["z10.doc", "z10.doc"],
+      ["File10", "file10"],
+      ["Item 01", "Item 1"],
+      ["A", "A1"],
+      ["", "B"],
+      ["1A", "A1"],
+    ];
+
+    test('Default is ascending, same as descending: false', () {
+      for (final List<String> pair in pairs) {
+        expect(
+          AlphanumComparator.compare(pair[0], pair[1]),
+          AlphanumComparator.compare(pair[0], pair[1], descending: false),
+        );
+        expect(
+          AlphanumComparator.compareIgnoreCase(pair[0], pair[1]),
+          AlphanumComparator.compareIgnoreCase(pair[0], pair[1], descending: false),
+        );
+        expect(
+          AlphanumComparator.compareNumFirsts(pair[0], pair[1]),
+          AlphanumComparator.compareNumFirsts(pair[0], pair[1], descending: false),
+        );
+      }
+      expect(AlphanumComparator.compare("z2.doc", "z10.doc"), lessThan(0));
+    });
+
+    test('compare with descending reverses the sign of the result', () {
+      for (final List<String> pair in pairs) {
+        expect(
+          AlphanumComparator.compare(pair[0], pair[1], descending: true),
+          -AlphanumComparator.compare(pair[0], pair[1]),
+        );
+        expect(
+          AlphanumComparator.compare(pair[0], pair[1], ignoreCase: true, descending: true),
+          -AlphanumComparator.compare(pair[0], pair[1], ignoreCase: true),
+        );
+      }
+    });
+
+    test('Equal strings stay equal', () {
+      expect(AlphanumComparator.compare("z10.doc", "z10.doc", descending: true), 0);
+      expect(AlphanumComparator.compare("File10", "file10", ignoreCase: true, descending: true), 0);
+    });
+
+    test('Sorting with compare in descending order', () {
+      final List<String> items = ["Hello 1", "Hello 3", "Hello 10", "Hello 2"];
+      items.sort((a, b) => AlphanumComparator.compare(a, b, descending: true));
+
+      expect(items, ["Hello 10", "Hello 3", "Hello 2", "Hello 1"]);
+    });
+
+    test('Descending is the reverse of ascending', () {
+      final List<String> items = ["Section 2, Page 10", "Section 2, Page 2", "Section 10, Page 1", "Section 1, Page 10", "Section 1, Page 1", "A", "A1", ""];
+      final List<String> ascending = List.of(items)..sort(AlphanumComparator.compare);
+      final List<String> descending = List.of(items)..sort((a, b) => AlphanumComparator.compare(a, b, descending: true));
+
+      expect(descending, ascending.reversed.toList());
+    });
+
+    test('Case-sensitive by default in descending order', () {
+      final List<String> items = ["file2", "File10", "file10", "File2"];
+      items.sort((a, b) => AlphanumComparator.compare(a, b, descending: true));
+
+      expect(items, ["file10", "file2", "File10", "File2"]);
+    });
+
+    test('Combined with ignoreCase', () {
+      final List<String> items = ["File10", "file2", "FILE1", "Image3", "image20", "IMAGE1"];
+      items.sort((a, b) => AlphanumComparator.compare(a, b, ignoreCase: true, descending: true));
+
+      expect(items, ["image20", "Image3", "IMAGE1", "File10", "file2", "FILE1"]);
+    });
+
+    test('compareIgnoreCase with descending', () {
+      final List<String> items = ["FILE10.txt", "file2.TXT", "File1.txt", "fIlE20.txt"];
+      items.sort((a, b) => AlphanumComparator.compareIgnoreCase(a, b, descending: true));
+
+      expect(items, ["fIlE20.txt", "FILE10.txt", "file2.TXT", "File1.txt"]);
+      expect(AlphanumComparator.compareIgnoreCase("abc", "ABC", descending: true), 0);
+    });
+
+    test('Leading and trailing whitespace is still ignored', () {
+      expect(AlphanumComparator.compare(" z2.doc", "z10.doc", descending: true), greaterThan(0));
+      expect(AlphanumComparator.compare("  z10.doc  ", "z10.doc", descending: true), 0);
+      expect(AlphanumComparator.compareIgnoreCase(" Z2.doc", "z10.doc ", descending: true), greaterThan(0));
+
+      final List<String> items = ["z10.doc ", " z2.doc", "z1.doc", "  z3.doc  "];
+      items.sort((a, b) => AlphanumComparator.compare(a, b, descending: true));
+
+      expect(items, ["z10.doc ", "  z3.doc  ", " z2.doc", "z1.doc"]);
+    });
+
+    test('compareNumFirsts keeps numbers first and reverses each group', () {
+      final List<String> items = ["B1", "1B", "A2", "2A", "C10", "10C"];
+      items.sort((a, b) => AlphanumComparator.compareNumFirsts(a, b, descending: true));
+
+      expect(items, ["10C", "2A", "1B", "C10", "B1", "A2"]);
+    });
+
+    test('compareNumFirsts with descending on mixed values', () {
+      final List<String> items = ["1A", "10A", "2A", "A1", "A10", "A2"];
+      items.sort((a, b) => AlphanumComparator.compareNumFirsts(a, b, descending: true));
+
+      expect(items, ["10A", "2A", "1A", "A10", "A2", "A1"]);
+      expect(AlphanumComparator.compareNumFirsts("1Z", "A1", descending: true), lessThan(0));
+      expect(AlphanumComparator.compareNumFirsts("A1", "1Z", descending: true), greaterThan(0));
+    });
+
+    test('sortList in descending order', () {
+      final List<String> items = ["b2", "A10", "a2", "B1", "A2"];
+      final List<String> result = AlphanumComparator.sortList(items, descending: true);
+
+      expect(identical(result, items), isTrue);
+      expect(items, ["b2", "a2", "B1", "A10", "A2"]);
+    });
+
+    test('sortList combining descending and ignoreCase', () {
+      final List<String> items = ["b2", "A10", "a2", "B1"];
+      AlphanumComparator.sortList(items, ignoreCase: true, descending: true);
+
+      expect(items, ["b2", "B1", "A10", "a2"]);
+    });
+
+    test('sortList with descending: false matches the default', () {
+      final List<String> items = ["b2", "A10", "a2", "B1", "A2"];
+      final List<String> expected = List.of(items)..sort(AlphanumComparator.compare);
+
+      expect(AlphanumComparator.sortList(List.of(items), descending: false), expected);
+      expect(AlphanumComparator.sortList(List.of(items)), expected);
+    });
+
+    test('sortList with descending on null, empty and single-element lists', () {
+      const List<String>? nullList = null;
+
+      expect(AlphanumComparator.sortList(nullList, descending: true), isNull);
+      expect(AlphanumComparator.sortList(nullList, ignoreCase: true, descending: true), isNull);
+      expect(AlphanumComparator.sortList(<String>[], descending: true), isEmpty);
+      expect(AlphanumComparator.sortList(["A1"], ignoreCase: true, descending: true), ["A1"]);
+    });
+
+    test('All comparators are still usable as tear-offs', () {
+      final List<int Function(String, String)> comparators = [
+        AlphanumComparator.compare,
+        AlphanumComparator.compareIgnoreCase,
+        AlphanumComparator.compareNumFirsts,
+      ];
+      for (final int Function(String, String) comparator in comparators) {
+        final List<String> items = ["A10", "A2", "A1"]..sort(comparator);
+
+        expect(items, ["A1", "A2", "A10"]);
+      }
+    });
+  });
 }

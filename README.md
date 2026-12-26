@@ -98,3 +98,28 @@ Leading and trailing whitespace (spaces, tabs, newlines) is ignored by `compare`
 AlphanumComparator.compare(" z2.doc", "z10.doc"); // < 0
 AlphanumComparator.compare("z10.doc ", "z10.doc"); // 0
 ```
+
+Every method accepts an optional `descending` parameter (default `false`, so existing calls keep the ascending order). It can be combined with `ignoreCase`:
+
+```dart
+AlphanumComparator.sortList(["z1.doc", "z10.doc", "z2.doc"], descending: true);
+// ["z10.doc", "z2.doc", "z1.doc"]
+
+AlphanumComparator.sortList(["b2", "A10", "a2", "B1"], ignoreCase: true, descending: true);
+// ["b2", "B1", "A10", "a2"]
+
+AlphanumComparator.compare("z2.doc", "z10.doc", descending: true); // > 0
+files.sort((a, b) => AlphanumComparator.compareIgnoreCase(a, b, descending: true));
+```
+
+With `compareNumFirsts`, `descending: true` still keeps the strings starting with a number at the top of the list: only the order inside the numeric group and inside the non-numeric group is reversed.
+
+```dart
+final items = ["B1", "1B", "A2", "2A", "C10", "10C"];
+
+items.sort(AlphanumComparator.compareNumFirsts);
+// ["1B", "2A", "10C", "A2", "B1", "C10"]
+
+items.sort((a, b) => AlphanumComparator.compareNumFirsts(a, b, descending: true));
+// ["10C", "2A", "1B", "C10", "B1", "A2"]
+```
