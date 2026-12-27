@@ -131,4 +131,21 @@ class AlphanumComparator {
     list?.sort((a, b) => compare(a, b, ignoreCase: ignoreCase, descending: descending));
     return list;
   }
+
+  /// Return true if [list] is already sorted in ascending alphanum order.
+  ///
+  /// Uses [compare] with its defaults (case-sensitive, ascending order);
+  /// consecutive equal elements are allowed. An empty list or a list with a
+  /// single element is considered sorted.
+  ///
+  /// ```dart
+  /// AlphanumComparator.isSorted(["a1", "a2", "a10"]); // true
+  /// AlphanumComparator.isSorted(["a10", "a2"]); // false
+  /// ```
+  static bool isSorted(List<String> list) {
+    for (int i = 0; i < list.length - 1; i++) {
+      if (compare(list[i], list[i + 1]) > 0) return false;
+    }
+    return true;
+  }
 }

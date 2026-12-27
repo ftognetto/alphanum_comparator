@@ -81,7 +81,14 @@ AlphanumComparator.sortList(files, ignoreCase: true);
 // ["z1.doc", "Z2.doc", "z10.doc"]
 ```
 
-A `null` list is returned unchanged. The comparators `compare`, `compareIgnoreCase` and `compareNumFirsts` can still be passed directly to `List.sort`.
+Check whether a list is already in ascending alphanum order with `isSorted`, which uses the same rules as `compare` (case-sensitive). An empty or single-element list counts as sorted:
+
+```dart
+AlphanumComparator.isSorted(["a1", "a2", "a10"]); // true
+AlphanumComparator.isSorted(["a10", "a2"]); // false
+```
+
+A `null` list is returned unchanged by `sortList`. The comparators `compare`, `compareIgnoreCase` and `compareNumFirsts` can still be passed directly to `List.sort`.
 
 `compare` accepts an optional `ignoreCase` parameter (default `false`, so existing calls stay case-sensitive):
 
